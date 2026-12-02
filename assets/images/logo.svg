@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="pinkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d84b80"/>
+      <stop offset="100%" stop-color="#b83265"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#b83265" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <rect x="10" y="10" width="100" height="100" rx="30" fill="url(#pinkGrad)" filter="url(#glow)"/>
+  <!-- Graduation Cap & Open Book Emblem -->
+  <path d="M60 36 L86 48 L60 60 L34 48 Z" fill="#ffffff" opacity="0.95"/>
+  <path d="M44 55.5 V70 C44 76 60 82 60 82 C60 82 76 76 76 70 V55.5 L60 63 Z" fill="#ffffff" opacity="0.85"/>
+  <path d="M86 48 V65" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="86" cy="67" r="2.5" fill="#ffffff"/>
+</svg>
+
