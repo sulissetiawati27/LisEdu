@@ -12,8 +12,7 @@ check_role(['admin']);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!validate_csrf()) {
         set_flash('danger', 'Token keamanan kedaluwarsa. Silakan ulangi.');
-        header("Location: pengaturan.php");
-        exit();
+        redirect("pengaturan.php");
     }
 
     $settings = $_POST['settings'] ?? [];
@@ -22,8 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     set_flash('success', 'Pengaturan sistem berhasil diperbarui.');
-    header("Location: pengaturan.php");
-    exit();
+    redirect("pengaturan.php");
 }
 
 $rawSettings = fetchAll("SELECT * FROM pengaturan");

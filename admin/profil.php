@@ -11,8 +11,7 @@ check_role(['admin']);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!validate_csrf()) {
         set_flash('danger', 'Token keamanan kedaluwarsa.');
-        header("Location: profil.php");
-        exit();
+        redirect("profil.php");
     }
 
     $nama    = trim($_POST['nama_lengkap'] ?? '');
@@ -27,8 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!empty($newPass)) {
             if (!password_verify($oldPass, $userRow['password']) && $userRow['password'] !== $oldPass) {
                 set_flash('danger', 'Kata sandi lama Anda tidak sesuai.');
-                header("Location: profil.php");
-                exit();
+                redirect("profil.php");
             }
             $hash = password_hash($newPass, PASSWORD_DEFAULT);
             execute("UPDATE users SET nama_lengkap = ?, email = ?, password = ? WHERE id = ?", [$nama, $email, $hash, $_SESSION['user_id']]);
@@ -40,8 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['email'] = $email;
         set_flash('success', 'Profil Administrator berhasil diperbarui.');
     }
-    header("Location: profil.php");
-    exit();
+    redirect("profil.php");
 }
 ?>
 

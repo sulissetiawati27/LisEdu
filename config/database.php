@@ -4,6 +4,9 @@
  * Database Configuration & Core System Helpers
  */
 
+// Tahan output agar header() tetap bisa dikirim setelah HTML dicetak.
+ob_start();
+
 if (session_status() === PHP_SESSION_NONE) {
     // Set secure session cookie parameters if supported
     ini_set('session.cookie_httponly', 1);
@@ -25,6 +28,20 @@ $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME']));
 $basePath = preg_replace('#/(admin|dosen|mahasiswa|includes|config|database|uploads)(/.*)?$#i', '', $scriptDir);
 $basePath = rtrim($basePath, '/');
 define('BASE_URL', $protocol . $host . $basePath);
+
+/**
+ * Redirect aman: tetap berjalan walau output HTML sudah terkirim.
+ */
+function redirect($url) {
+    if (!headers_sent()) {
+        header("Location: " . $url);
+    } else {
+        $u = htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
+        echo "<meta http-equiv='refresh' content='0;url={$u}'>";
+        echo "<script>window.location.replace(" . json_encode($url) . ");</script>";
+    }
+    exit();
+}
 
 /**
  * Get PDO Database Connection

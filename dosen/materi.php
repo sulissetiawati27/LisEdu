@@ -15,8 +15,7 @@ $dosenId = $user['profile']['id'] ?? 0;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!validate_csrf()) {
         set_flash('danger', 'Token keamanan kedaluwarsa. Silakan ulangi.');
-        header("Location: materi.php");
-        exit();
+        redirect("materi.php");
     }
 
     $action = $_POST['action'] ?? '';
@@ -47,8 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $allowedExts = ['pdf', 'pptx', 'ppt', 'docx', 'doc', 'zip'];
                 if (!in_array($ext, $allowedExts)) {
                     set_flash('danger', 'Format file tidak diizinkan. Hanya PDF, PPTX, DOCX, atau ZIP.');
-                    header("Location: materi.php");
-                    exit();
+                    redirect("materi.php");
                 }
 
                 // Format friendly file size
@@ -79,8 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             set_flash('success', "Materi '{$judul}' berhasil diunggah!");
         }
-        header("Location: materi.php");
-        exit();
+        redirect("materi.php");
     }
 
     // 2. EDIT MATERI
@@ -101,8 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ", [$idKelas, $idMK, $judul, $desk, $tipe, $videoUrl, $status, $id, $dosenId]);
 
         set_flash('success', "Materi '{$judul}' berhasil diperbarui.");
-        header("Location: materi.php");
-        exit();
+        redirect("materi.php");
     }
 
     // 3. HAPUS MATERI
@@ -116,8 +112,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             execute("DELETE FROM materi_pembelajaran WHERE id = ?", [$id]);
             set_flash('success', "Materi berhasil dihapus.");
         }
-        header("Location: materi.php");
-        exit();
+        redirect("materi.php");
     }
 }
 

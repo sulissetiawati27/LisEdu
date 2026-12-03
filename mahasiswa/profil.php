@@ -13,8 +13,7 @@ $mhsId = $user['profile']['id'] ?? 1;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!validate_csrf()) {
         set_flash('danger', 'Token keamanan kedaluwarsa.');
-        header("Location: profil.php");
-        exit();
+        redirect("profil.php");
     }
 
     $email   = trim($_POST['email'] ?? '');
@@ -28,8 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!empty($newPass)) {
             if (!password_verify($oldPass, $userRow['password']) && $userRow['password'] !== $oldPass) {
                 set_flash('danger', 'Kata sandi lama Anda tidak sesuai.');
-                header("Location: profil.php");
-                exit();
+                redirect("profil.php");
             }
             $hash = password_hash($newPass, PASSWORD_DEFAULT);
             execute("UPDATE users SET email = ?, password = ? WHERE id = ?", [$email, $hash, $_SESSION['user_id']]);
@@ -42,8 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['email'] = $email;
         set_flash('success', 'Profil mahasiswa berhasil diperbarui.');
     }
-    header("Location: profil.php");
-    exit();
+    redirect("profil.php");
 }
 ?>
 

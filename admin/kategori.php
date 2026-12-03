@@ -12,8 +12,7 @@ check_role(['admin']);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!validate_csrf()) {
         set_flash('danger', 'Token keamanan kedaluwarsa. Silakan ulangi.');
-        header("Location: kategori.php");
-        exit();
+        redirect("kategori.php");
     }
 
     $action = $_POST['action'] ?? '';
@@ -29,8 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             execute("INSERT INTO kategori (nama_kategori, deskripsi) VALUES (?, ?)", [$nama, $desk]);
             set_flash('success', "Kategori '{$nama}' berhasil ditambahkan.");
         }
-        header("Location: kategori.php");
-        exit();
+        redirect("kategori.php");
     }
 
     // EDIT KATEGORI
@@ -41,8 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         execute("UPDATE kategori SET nama_kategori = ?, deskripsi = ? WHERE id = ?", [$nama, $desk, $id]);
         set_flash('success', "Kategori '{$nama}' berhasil diperbarui.");
-        header("Location: kategori.php");
-        exit();
+        redirect("kategori.php");
     }
 
     // HAPUS KATEGORI
@@ -50,8 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = (int)($_POST['id'] ?? 0);
         execute("DELETE FROM kategori WHERE id = ?", [$id]);
         set_flash('success', "Kategori berhasil dihapus.");
-        header("Location: kategori.php");
-        exit();
+        redirect("kategori.php");
     }
 }
 
@@ -112,7 +108,7 @@ $kategoriList = fetchAll($sql, $params);
     <table class="table-lisedu">
       <thead>
         <tr>
-          <th style="width: 80px;">ID</th>
+          <th style="width: 80px;">No</th>
           <th>Nama Kategori</th>
           <th>Deskripsi Bidang</th>
           <th>Mata Kuliah Terkait</th>
@@ -121,9 +117,9 @@ $kategoriList = fetchAll($sql, $params);
       </thead>
       <tbody>
         <?php if (!empty($kategoriList)): ?>
-          <?php foreach ($kategoriList as $row): ?>
+          <?php foreach ($kategoriList as $no => $row): ?>
             <tr>
-              <td><span class="badge" style="background: #fdf2f6; color: #b83265; font-weight: 700;">#<?= $row['id'] ?></span></td>
+              <td><span class="badge" style="background: #fdf2f6; color: #b83265; font-weight: 700;">#<?= $no + 1 ?></span></td>
               <td>
                 <div class="fw-bold" style="color: #2d1e26;"><?= e($row['nama_kategori']) ?></div>
               </td>

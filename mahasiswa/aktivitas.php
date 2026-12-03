@@ -14,8 +14,7 @@ $mhsId = $user['profile']['id'] ?? 1;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!validate_csrf()) {
         set_flash('danger', 'Token keamanan kedaluwarsa. Silakan muat ulang halaman.');
-        header("Location: aktivitas.php");
-        exit();
+        redirect("aktivitas.php");
     }
 
     $idAktivitas = (int)($_POST['id_aktivitas'] ?? 0);
@@ -31,8 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $allowed = ['pdf', 'zip', 'docx', 'doc', 'pptx'];
             if (!in_array($ext, $allowed)) {
                 set_flash('danger', 'Format berkas tidak didukung. Hanya PDF, ZIP, atau DOCX.');
-                header("Location: aktivitas.php");
-                exit();
+                redirect("aktivitas.php");
             }
 
             $newName = 'tugas_' . $mhsId . '_' . time() . '.' . $ext;
@@ -62,8 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             set_flash('success', 'Tugas berhasil dikumpulkan ke dosen pengampu!');
         }
     }
-    header("Location: aktivitas.php");
-    exit();
+    redirect("aktivitas.php");
 }
 
 // Fetch Tasks for student

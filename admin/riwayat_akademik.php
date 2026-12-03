@@ -22,8 +22,7 @@ if ($selectedMhsId === 0 && !empty($allMahasiswa)) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!validate_csrf()) {
         set_flash('danger', 'Token keamanan kedaluwarsa. Silakan ulangi.');
-        header("Location: riwayat_akademik.php?id_mhs={$selectedMhsId}");
-        exit();
+        redirect("riwayat_akademik.php?id_mhs={$selectedMhsId}");
     }
 
     $action = $_POST['action'] ?? '';
@@ -52,8 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             set_flash('success', "Catatan riwayat akademik berhasil ditambahkan.");
         }
-        header("Location: riwayat_akademik.php?id_mhs={$mhsId}");
-        exit();
+        redirect("riwayat_akademik.php?id_mhs={$mhsId}");
     }
 
     // 2. EDIT CATATAN RIWAYAT AKADEMIK
@@ -78,8 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ", [$sem, $ta, $namaKelas, $namaMK, $sks, $namaDosen, $nilaiAng, $nilaiHur, $status, $catatan, $id]);
 
         set_flash('success', "Riwayat akademik berhasil diperbarui.");
-        header("Location: riwayat_akademik.php?id_mhs={$mhsId}");
-        exit();
+        redirect("riwayat_akademik.php?id_mhs={$mhsId}");
     }
 
     // 3. HAPUS RIWAYAT AKADEMIK
@@ -88,8 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $mhsId = (int)($_POST['id_mahasiswa'] ?? 0);
         execute("DELETE FROM riwayat_akademik WHERE id = ?", [$id]);
         set_flash('success', "Catatan riwayat akademik berhasil dihapus.");
-        header("Location: riwayat_akademik.php?id_mhs={$mhsId}");
-        exit();
+        redirect("riwayat_akademik.php?id_mhs={$mhsId}");
     }
 
     // 4. PINDAHKAN MAHASISWA KE KELAS BARU & NAIK SEMESTER
@@ -131,8 +127,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             set_flash('success', "Mahasiswa berhasil dipindahkan ke {$kelasBaru['nama_kelas']} (Semester {$newSemester}) dan dicatat dalam histori akademik.");
         }
-        header("Location: riwayat_akademik.php?id_mhs={$mhsId}");
-        exit();
+        redirect("riwayat_akademik.php?id_mhs={$mhsId}");
     }
 }
 

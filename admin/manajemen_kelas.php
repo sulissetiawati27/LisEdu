@@ -27,8 +27,7 @@ if ($selectedKelasId === 0 && !empty($allKelas)) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!validate_csrf()) {
         set_flash('danger', 'Token keamanan kedaluwarsa. Silakan ulangi.');
-        header("Location: manajemen_kelas.php?id_kelas={$selectedKelasId}");
-        exit();
+        redirect("manajemen_kelas.php?id_kelas={$selectedKelasId}");
     }
 
     $action = $_POST['action'] ?? '';
@@ -69,8 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 set_flash('success', 'Mahasiswa berhasil ditambahkan ke kelas.');
             }
         }
-        header("Location: manajemen_kelas.php?id_kelas={$kelasId}");
-        exit();
+        redirect("manajemen_kelas.php?id_kelas={$kelasId}");
     }
 
     // 2. PINDAHKAN MAHASISWA KE KELAS LAIN
@@ -109,8 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             set_flash('success', 'Mahasiswa berhasil dipindahkan ke kelas tujuan dan dicatat dalam histori.');
         }
-        header("Location: manajemen_kelas.php?id_kelas={$toKelasId}");
-        exit();
+        redirect("manajemen_kelas.php?id_kelas={$toKelasId}");
     }
 
     // 3. KELUARKAN MAHASISWA DARI KELAS
@@ -122,8 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         execute("UPDATE mahasiswa SET id_kelas_aktif = NULL WHERE id = ? AND id_kelas_aktif = ?", [$mhsId, $kelasId]);
 
         set_flash('success', 'Mahasiswa telah dikeluarkan dari kelas.');
-        header("Location: manajemen_kelas.php?id_kelas={$kelasId}");
-        exit();
+        redirect("manajemen_kelas.php?id_kelas={$kelasId}");
     }
 }
 

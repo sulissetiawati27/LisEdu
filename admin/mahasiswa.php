@@ -12,8 +12,7 @@ check_role(['admin']);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!validate_csrf()) {
         set_flash('danger', 'Token keamanan kedaluwarsa. Silakan ulangi.');
-        header("Location: mahasiswa.php");
-        exit();
+        redirect("mahasiswa.php");
     }
 
     $action = $_POST['action'] ?? '';
@@ -81,8 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 set_flash('success', "Mahasiswa {$nama} ({$nim}) berhasil ditambahkan!");
             }
         }
-        header("Location: mahasiswa.php");
-        exit();
+        redirect("mahasiswa.php");
     }
 
     // 2. EDIT MAHASISWA
@@ -122,8 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             set_flash('success', "Data mahasiswa {$nama} berhasil diperbarui.");
         }
-        header("Location: mahasiswa.php");
-        exit();
+        redirect("mahasiswa.php");
     }
 
     // 3. HAPUS MAHASISWA
@@ -135,8 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             execute("DELETE FROM users WHERE id = ?", [$mhs['user_id']]);
             set_flash('success', "Mahasiswa {$mhs['nama_lengkap']} berhasil dihapus dari sistem.");
         }
-        header("Location: mahasiswa.php");
-        exit();
+        redirect("mahasiswa.php");
     }
 }
 

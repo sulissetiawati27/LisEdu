@@ -14,8 +14,7 @@ $dosenId = $user['profile']['id'] ?? 0;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!validate_csrf()) {
         set_flash('danger', 'Token keamanan kedaluwarsa.');
-        header("Location: aktivitas.php");
-        exit();
+        redirect("aktivitas.php");
     }
 
     $action = $_POST['action'] ?? '';
@@ -37,8 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ", [$idKelas, $idMK, $dosenId, $tipe, $judul, $desk, $deadline, $bobot]);
 
         set_flash('success', "Aktivitas '{$judul}' berhasil diterbitkan!");
-        header("Location: aktivitas.php");
-        exit();
+        redirect("aktivitas.php");
     }
 
     if ($action === 'beri_nilai') {
@@ -53,16 +51,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ", [$nilai, $feedback, $subId]);
 
         set_flash('success', "Penilaian tugas mahasiswa berhasil disimpan!");
-        header("Location: aktivitas.php");
-        exit();
+        redirect("aktivitas.php");
     }
 
     if ($action === 'hapus') {
         $id = (int)($_POST['id'] ?? 0);
         execute("DELETE FROM aktivitas_pembelajaran WHERE id = ? AND id_dosen = ?", [$id, $dosenId]);
         set_flash('success', "Aktivitas berhasil dihapus.");
-        header("Location: aktivitas.php");
-        exit();
+        redirect("aktivitas.php");
     }
 }
 

@@ -12,8 +12,7 @@ check_role(['admin']);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!validate_csrf()) {
         set_flash('danger', 'Token keamanan kedaluwarsa. Silakan ulangi.');
-        header("Location: kelas.php");
-        exit();
+        redirect("kelas.php");
     }
 
     $action = $_POST['action'] ?? '';
@@ -47,8 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 set_flash('success', "Kelas {$nama} ({$kode}) berhasil ditambahkan!");
             }
         }
-        header("Location: kelas.php");
-        exit();
+        redirect("kelas.php");
     }
 
     // EDIT KELAS
@@ -74,8 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ", [$kode, $nama, $prodi, $sem, $ta, $idDosen, $idMK, $hari, $mulai, $selesai, $ruang, $kuota, $id]);
 
         set_flash('success', "Data kelas {$nama} berhasil diperbarui.");
-        header("Location: kelas.php");
-        exit();
+        redirect("kelas.php");
     }
 
     // HAPUS KELAS
@@ -83,8 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = (int)($_POST['id'] ?? 0);
         execute("DELETE FROM kelas WHERE id = ?", [$id]);
         set_flash('success', "Kelas berhasil dihapus.");
-        header("Location: kelas.php");
-        exit();
+        redirect("kelas.php");
     }
 }
 

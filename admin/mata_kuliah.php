@@ -12,8 +12,7 @@ check_role(['admin']);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!validate_csrf()) {
         set_flash('danger', 'Token keamanan kedaluwarsa. Silakan ulangi.');
-        header("Location: mata_kuliah.php");
-        exit();
+        redirect("mata_kuliah.php");
     }
 
     $action = $_POST['action'] ?? '';
@@ -41,8 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 set_flash('success', "Mata kuliah {$nama} ({$kode}) berhasil ditambahkan!");
             }
         }
-        header("Location: mata_kuliah.php");
-        exit();
+        redirect("mata_kuliah.php");
     }
 
     // 2. EDIT MATA KULIAH
@@ -62,8 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ", [$kode, $nama, $sks, $semester, $kategori, $deskripsi, $id]);
 
         set_flash('success', "Mata kuliah {$nama} berhasil diperbarui.");
-        header("Location: mata_kuliah.php");
-        exit();
+        redirect("mata_kuliah.php");
     }
 
     // 3. HAPUS MATA KULIAH
@@ -74,8 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             execute("DELETE FROM mata_kuliah WHERE id = ?", [$id]);
             set_flash('success', "Mata kuliah {$mk['nama_mk']} berhasil dihapus.");
         }
-        header("Location: mata_kuliah.php");
-        exit();
+        redirect("mata_kuliah.php");
     }
 }
 
@@ -87,10 +83,16 @@ $filterKategori = trim($_GET['kategori'] ?? '');
 $where = ["1=1"];
 $params = [];
 
-if (!empty($search)) {
-    $where[] = "(mk.nama_mk LIKE ? OR mk.kode_mk LIKE ?)";
-    $params[] = "%$search%";
-    $params[] = "%$search%";
+if ($search !== '') {
+    if (ctype_digit($search)) {
+        // Input angka dianggap ID mata kuliah (pencocokan persis)
+        $where[] = "mk.id = ?";
+        $params[] = (int)$search;
+    } else {
+        $where[] = "(mk.nama_mk LIKE ? OR mk.kode_mk LIKE ?)";
+        $params[] = "%$search%";
+        $params[] = "%$search%";
+    }
 }
 
 if (!empty($filterSemester)) {
@@ -115,7 +117,11 @@ $totalPages = ceil($totalRows / $limit);
 
 $mkList = fetchAll("
     SELECT mk.*, kat.nama_kategori,
-           (SELECT COUNT(*) FROM kelas k WHERE k.id_mk = mk.id) as total_kelas_aktif
+           (SELECT COUNT(*) FROM kelas k WHERE k.id_mk = mk.id) as total_kelas_aktif,
+           (SELECT GROUP_CONCAT(DISTINCT d.nama_dosen ORDER BY d.nama_dosen SEPARATOR '||')
+              FROM kelas k
+              JOIN dosen d ON d.id = k.id_dosen_pengampu
+             WHERE k.id_mk = mk.id) as dosen_pengampu
     FROM mata_kuliah mk
     LEFT JOIN kategori kat ON mk.id_kategori = kat.id
     WHERE $whereClause
@@ -146,7 +152,7 @@ $kategoriList = fetchAll("SELECT * FROM kategori ORDER BY nama_kategori ASC");
           type="text" 
           name="search" 
           class="form-control form-control-lisedu" 
-          placeholder="Cari kode atau nama mata kuliah..." 
+          placeholder="Cari ID, kode, atau nama mata kuliah..." 
           value="<?= e($search) ?>"
         >
       </div>
@@ -182,11 +188,13 @@ $kategoriList = fetchAll("SELECT * FROM kategori ORDER BY nama_kategori ASC");
     <table class="table-lisedu">
       <thead>
         <tr>
+          <th style="width: 70px;">ID</th>
           <th>Kode MK</th>
           <th>Nama Mata Kuliah</th>
           <th>Bobot</th>
           <th>Semester</th>
           <th>Kategori</th>
+          <th>Dosen Pengampu</th>
           <th>Kelas Berjalan</th>
           <th class="text-center">Aksi</th>
         </tr>
@@ -195,6 +203,7 @@ $kategoriList = fetchAll("SELECT * FROM kategori ORDER BY nama_kategori ASC");
         <?php if (!empty($mkList)): ?>
           <?php foreach ($mkList as $row): ?>
             <tr>
+              <td><span class="badge badge-lisedu-lavender"><?= (int)$row['id'] ?></span></td>
               <td>
                 <span class="badge" style="background: #fdf2f6; color: #b83265; font-family: monospace; font-size: 0.85rem; font-weight: 700;">
                   <?= e($row['kode_mk']) ?>
@@ -212,6 +221,16 @@ $kategoriList = fetchAll("SELECT * FROM kategori ORDER BY nama_kategori ASC");
                 <span class="badge" style="background: #fdf2f6; color: #b83265;">
                   <?= e($row['nama_kategori'] ?? 'Umum') ?>
                 </span>
+              </td>
+              <td>
+                <?php $pengampu = !empty($row['dosen_pengampu']) ? explode('||', $row['dosen_pengampu']) : []; ?>
+                <?php if (!empty($pengampu)): ?>
+                  <?php foreach ($pengampu as $namaDosen): ?>
+                    <div class="small" style="color: #2d1e26;"><i class="bi bi-person-badge text-muted"></i> <?= e($namaDosen) ?></div>
+                  <?php endforeach; ?>
+                <?php else: ?>
+                  <span class="text-muted small">Belum ada pengampu</span>
+                <?php endif; ?>
               </td>
               <td>
                 <span class="badge badge-lisedu-pink"><?= e($row['total_kelas_aktif']) ?> Kelas Aktif</span>
@@ -319,7 +338,7 @@ $kategoriList = fetchAll("SELECT * FROM kategori ORDER BY nama_kategori ASC");
           <?php endforeach; ?>
         <?php else: ?>
           <tr>
-            <td colspan="7" class="text-center py-4 text-muted small">
+            <td colspan="9" class="text-center py-4 text-muted small">
               Tidak ada mata kuliah yang cocok dengan kriteria.
             </td>
           </tr>
